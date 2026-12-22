@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VIRASAT Mobile POS — Hindi AI Assistant</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="theme-color" content="#143326">
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+      }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'] },
+                    colors: {
+                        forest: { 50: '#f2f7f4', 100: '#e0ede5', 600: '#2d6a4f', 700: '#1B4332', 800: '#143326', 900: '#0d2219' },
+                        gold: { 200: '#f5e8c2', 400: '#e2c35d', 500: '#D4AF37', 600: '#b59226' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { -webkit-tap-highlight-color: transparent; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @media print {
+            body * { visibility: hidden; }
+            #printable-receipt, #printable-receipt * { visibility: visible; }
+            #printable-receipt { position: fixed; left: 0; top: 0; width: 100%; max-width: 300px; margin: 0 auto; padding: 10px; background: #fff; color: #000; }
+            .no-print { display: none !important; }
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(212, 175, 55, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+        }
+        .mic-listening { animation: pulse-ring 1.4s infinite; background: #dc2626 !important; color: #fff !important; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased pb-24 select-none">
+
+    <!-- Toast -->
+    <div id="toast-box" class="fixed top-3 inset-x-3 z-[70] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+    <!-- ==================== LOGIN / REGISTER ==================== -->
+    <div id="auth-screen" class="fixed inset-0 z-50 bg-forest-900 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden border border-gold-500/30">
+            <div class="bg-forest-800 text-white px-6 py-6 text-center">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-forest-900 font-extrabold text-2xl flex items-center justify-center mb-2">वि</div>
+                <h1 class="font-extrabold text-xl">VIRASAT <span class="text-gold-400">विरासत</span></h1>
+                <p class="text-[11px] text-forest-100/80 mt-0.5">Mobile POS + Hindi AI Voice Assistant</p>
+            </div>
+            <div class="p-5 space-y-4">
+                <div id="auth-err" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold text-center"></div>
+                <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
+                    <button type="button" id="atab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-white text-forest-800 shadow-xs">Login</button>
+                    <button type="button" id="atab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-xs font-bold text-slate-500">Register</button>
+                </div>
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3">
+                    <input type="tel" id="login-mobile" required maxlength="10" inputmode="numeric" placeholder="10-Digit Mobile Number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold">
+                    <input type="password" id="login-pass" required placeholder="Password" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm">
+                    <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 text-white font-bold text-sm">Sign In</button>
+                </form>
+                <form id="signup-form" onsubmit="handleSignup(event)" class="hidden space-y-3">
+                    <input type="tel" id="reg-mobile" required maxlength="10" inputmode="numeric" placeholder="10-Digit Mobile Number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold">
+                    <input type="email" id="reg-email" required placeholder="Report Email (optional)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm">
+                    <input type="password" id="reg-pass" required minlength="4" placeholder="Create Password (min 4 chars)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm">
+                    <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 text-white font-bold text-sm">Register & Launch</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN MOBILE APP ==================== -->
+    <div id="app-shell" class="hidden">
+
+        <!-- Compact Sticky Header -->
+        <header class="bg-forest-800 text-white sticky top-0 z-30 px-4 h-14 flex items-center justify-between shadow-md">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 text-forest-900 font-extrabold text-base flex items-center justify-center">वि</div>
+                <div class="leading-tight">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-bold text-sm">VIRASAT</span>
+                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400" title="Status"></span>
+                    </div>
+                    <p id="active-table-chip" onclick="switchTab('tables')" class="text-[11px] text-gold-400 font-semibold">Cabin 1 (Royal) ▾</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="toggleRole()" id="role-btn" class="px-2.5 py-1 rounded-lg bg-gold-500/20 border border-gold-400/50 text-gold-300 text-[11px] font-bold flex items-center gap-1">
+                    <i id="role-icon" class="ph ph-shield-check"></i> <span id="role-text">Owner</span>
+                </button>
+                <button onclick="manualSync()" class="p-2 rounded-lg bg-forest-700 text-gold-400"><i class="ph ph-arrows-clockwise"></i></button>
+            </div>
+        </header>
+
+        <!-- VIEW 1: ORDER / POS (Default Mobile View) -->
+        <main id="view-pos" class="view-sec p-3 space-y-3">
+            <!-- Search Bar -->
+            <div class="relative">
+                <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="menu-search" oninput="renderPosMenu()" placeholder="Search dish (Paneer, Biryani, Naan)..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm shadow-xs focus:outline-none focus:border-forest-700">
+            </div>
+
+            <!-- Horizontal Category Pills -->
+            <div id="cat-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+            <!-- Menu Cards (Thumb-Friendly) -->
+            <div id="menu-grid" class="grid grid-cols-1 gap-2.5"></div>
+
+            <!-- Sticky Floating Cart Bar -->
+            <button id="cart-bar" onclick="openCartSheet()" class="hidden fixed bottom-20 inset-x-3 z-20 bg-forest-800 text-white rounded-2xl px-4 py-3.5 shadow-xl border border-gold-500/40 flex items-center justify-between active:scale-[0.98] transition">
+                <div class="flex items-center gap-2.5">
+                    <span id="cart-bar-count" class="px-2 py-0.5 rounded-lg bg-gold-500 text-forest-900 font-extrabold text-xs">0</span>
+                    <span class="font-bold text-sm" id="cart-bar-table">Cabin 1</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="cart-bar-total" class="font-extrabold text-base text-gold-400">₹0</span>
+                    <i class="ph ph-caret-up text-lg"></i>
+                </div>
+            </button>
+        </main>
+
+        <!-- VIEW 2: TABLES & CABINS -->
+        <main id="view-tables" class="view-sec hidden p-3 space-y-4">
+            <h2 class="font-bold text-base text-slate-900">Select Cabin / Table</h2>
+            <div class="space-y-3">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-forest-700">Private Cabins</p>
+                <div id="tables-cabins" class="grid grid-cols-1 gap-2.5"></div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-forest-700 pt-2">Main Dining Hall</p>
+                <div id="tables-hall" class="grid grid-cols-2 gap-2.5"></div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-forest-700 pt-2">Takeaway</p>
+                <div id="tables-takeaway" class="grid grid-cols-2 gap-2.5"></div>
+            </div>
+        </main>
+
+        <!-- VIEW 3: BILLS & TODAY SUMMARY -->
+        <main id="view-bills" class="view-sec hidden p-3 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
+                    <p class="text-[10px] uppercase font-bold text-slate-400">Today's Sales</p>
+                    <p id="kpi-rev" class="text-xl font-extrabold text-forest-800 mt-0.5">₹0</p>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
+                    <p class="text-[10px] uppercase font-bold text-slate-400">Bills Settled</p>
+                    <p id="kpi-count" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+                </div>
+            </div>
+            <div id="bills-list" class="space-y-2"></div>
+        </main>
+
+        <!-- VIEW 4: SETTINGS & STOCK -->
+        <main id="view-settings" class="view-sec hidden p-3 space-y-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+                <h3 class="font-bold text-sm text-forest-800">POS & Voice Settings</h3>
+                <div>
+                    <label class="text-[11px] font-bold text-slate-500">UPI ID (For Dynamic QR)</label>
+                    <input id="set-upi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mt-1">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-500">GST (%)</label>
+                        <input id="set-gst" type="number" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mt-1">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-500">Owner PIN (4 digits)</label>
+                        <input id="set-pin" type="password" maxlength="4" inputmode="numeric" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold tracking-widest mt-1">
+                    </div>
+                </div>
+                <label class="flex items-center justify-between p-2.5 rounded-xl bg-forest-50 border border-forest-100">
+                    <span class="text-xs font-bold text-forest-900">Hindi Voice Replies</span>
+                    <input type="checkbox" id="set-voice-on" class="w-5 h-5 accent-forest-700">
+                </label>
+                <button onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-forest-700 text-white font-bold text-xs">Save Settings</button>
+            </div>
+            <button onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 font-bold text-xs">Logout</button>
+        </main>
+
+        <!-- ==================== BOTTOM NAVIGATION + CENTER HINDI AI MIC ==================== -->
+        <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 h-16 px-2 flex items-center justify-around shadow-lg">
+            <button onclick="switchTab('pos')" id="ntab-pos" class="flex flex-col items-center gap-0.5 text-forest-700 font-bold text-[10px] w-16">
+                <i class="ph ph-fork-knife text-xl"></i> Order
+            </button>
+            <button onclick="switchTab('tables')" id="ntab-tables" class="flex flex-col items-center gap-0.5 text-slate-400 font-medium text-[10px] w-16">
+                <i class="ph ph-armchair text-xl"></i> Tables
+            </button>
+
+            <!-- Floating Center Hindi AI Mic -->
+            <button onclick="openAiPanel()" id="fab-mic" class="-mt-7 w-14 h-14 rounded-full bg-gradient-to-br from-forest-700 to-forest-900 text-gold-400 border-4 border-white shadow-xl flex items-center justify-center active:scale-95 transition">
+                <i class="ph ph-microphone text-2xl"></i>
+            </button>
+
+            <button onclick="switchTab('bills')" id="ntab-bills" class="flex flex-col items-center gap-0.5 text-slate-400 font-medium text-[10px] w-16">
+                <i class="ph ph-receipt text-xl"></i> Bills
+            </button>
+            <button onclick="switchTab('settings')" id="ntab-settings" class="flex flex-col items-center gap-0.5 text-slate-400 font-medium text-[10px] w-16">
+                <i class="ph ph-gear text-xl"></i> Settings
+            </button>
+        </nav>
+    </div>
+
+    <!-- ==================== BOTTOM SHEET: CART & CHECKOUT ==================== -->
+    <div id="cart-sheet" class="fixed inset-0 z-40 hidden bg-slate-900/60 flex items-end">
+        <div class="bg-white w-full rounded-t-3xl max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 bg-forest-900 text-white flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] uppercase tracking-wider text-gold-400 font-bold">Active Order</p>
+                    <h3 id="sheet-table-name" class="font-bold text-base">Cabin 1</h3>
+                </div>
+                <button onclick="closeCartSheet()" class="text-forest-200 text-xl"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="px-4 py-2 bg-slate-50 border-b border-slate-100 grid grid-cols-2 gap-2">
+                <input id="cust-name" onchange="saveGuestInfo()" placeholder="Guest Name" class="px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white">
+                <input id="cust-phone" onchange="saveGuestInfo()" maxlength="10" inputmode="numeric" placeholder="WhatsApp Number" class="px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white">
+            </div>
+            <div id="sheet-items" class="p-4 overflow-y-auto flex-1 space-y-2.5"></div>
+            <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-2 text-xs">
+                <div class="flex justify-between"><span>Subtotal</span><span id="sh-sub" class="font-bold">₹0</span></div>
+                <div class="flex justify-between items-center">
+                    <span>Discount (%) <input id="sh-disc" type="number" min="0" max="100" value="0" oninput="onDiscountChange(this)" class="w-12 px-1 py-0.5 rounded border border-slate-300 text-center bg-white font-bold"></span>
+                    <span id="sh-disc-amt" class="text-emerald-600 font-bold">-₹0</span>
+                </div>
+                <div class="flex justify-between"><span id="sh-gst-lbl">GST (5%)</span><span id="sh-gst" class="font-bold">₹0</span></div>
+                <div class="flex justify-between text-base font-extrabold pt-1.5 border-t border-slate-300">
+                    <span>Total</span><span id="sh-total" class="text-forest-700">₹0</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-2">
+                    <button onclick="settleBill('UPI')" class="py-3 rounded-xl bg-purple-700 text-white font-bold text-xs">UPI QR</button>
+                    <button onclick="settleBill('Cash')" class="py-3 rounded-xl bg-emerald-700 text-white font-bold text-xs">Cash</button>
+                    <button onclick="settleBill('Card')" class="py-3 rounded-xl bg-slate-800 text-white font-bold text-xs">Card</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: RECEIPT + COMPACT UPI QR + WHATSAPP ==================== -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+            <div id="printable-receipt" class="p-4 overflow-y-auto font-mono text-[11px] text-slate-900 space-y-2.5">
+                <div class="text-center border-b border-dashed border-slate-400 pb-2">
+                    <h2 class="font-extrabold text-sm">VIRASAT (विरासत)</h2>
+                    <p class="text-[10px] text-slate-600">Opp. Transport Nagar, Sukurhutu, Ranchi</p>
+                </div>
+                <div class="flex justify-between text-[10px] border-b border-dashed border-slate-400 pb-1.5">
+                    <span>Bill: <b id="r-no"></b></span>
+                    <span id="r-table"></span>
+                </div>
+                <div id="r-items" class="space-y-1"></div>
+                <div class="border-t border-dashed border-slate-400 pt-1.5 space-y-0.5 text-[10px]">
+                    <div class="flex justify-between"><span>Subtotal</span><span id="r-sub"></span></div>
+                    <div id="r-disc-row" class="hidden flex justify-between"><span>Discount</span><span id="r-disc"></span></div>
+                    <div class="flex justify-between"><span>GST</span><span id="r-gst"></span></div>
+                    <div class="flex justify-between font-extrabold text-xs pt-1 border-t border-slate-400">
+                        <span>TOTAL (<span id="r-mode"></span>)</span><span id="r-total"></span>
+                    </div>
+                </div>
+                <div class="text-center border-t border-dashed border-slate-400 pt-2">
+                    <p class="text-[9px] font-bold uppercase mb-1">Scan to Pay</p>
+                    <div id="r-qr" class="inline-block p-1 bg-white border border-slate-200 rounded"></div>
+                    <p id="r-upi" class="text-[9px] text-slate-600 mt-0.5"></p>
+                </div>
+            </div>
+            <div class="p-3 bg-slate-50 border-t border-slate-200 grid grid-cols-3 gap-2 no-print">
+                <button onclick="sendWhatsApp()" class="py-2 rounded-xl bg-[#25D366] text-white font-bold text-xs">WhatsApp</button>
+                <button onclick="window.print()" class="py-2 rounded-xl bg-forest-700 text-white font-bold text-xs">Print</button>
+                <button onclick="closeReceipt()" class="py-2 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: HINDI OFFLINE AI ASSISTANT ==================== -->
+    <div id="ai-panel" class="fixed inset-0 z-50 hidden bg-slate-900/65 flex items-end">
+        <div class="bg-white w-full rounded-t-3xl max-h-[82vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 bg-forest-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="ph ph-sparkle text-gold-400 text-lg"></i>
+                    <div>
+                        <h3 class="font-bold text-sm">VIRASAT Hindi AI Assistant</h3>
+                        <p id="ai-status" class="text-[10px] text-gold-300">Ready • Offline AI Brain</p>
+                    </div>
+                </div>
+                <button onclick="closeAiPanel()" class="text-forest-200 text-xl"><i class="ph ph-x"></i></button>
+            </div>
+
+            <!-- Quick Example Chips -->
+            <div class="px-3 py-2 bg-forest-50 border-b border-forest-100 flex gap-1.5 overflow-x-auto no-scrollbar">
+                <button onclick="runAiCommand('Cabin 1 kholo')" class="px-2.5 py-1 rounded-full bg-white border border-forest-200 text-[11px] font-semibold text-forest-800 whitespace-nowrap">"Cabin 1 kholo"</button>
+                <button onclick="runAiCommand('2 butter naan aur 1 shahi paneer add karo')" class="px-2.5 py-1 rounded-full bg-white border border-forest-200 text-[11px] font-semibold text-forest-800 whitespace-nowrap">"+ 2 Naan, 1 Shahi Paneer"</button>
+                <button onclick="runAiCommand('bill kitna hua')" class="px-2.5 py-1 rounded-full bg-white border border-forest-200 text-[11px] font-semibold text-forest-800 whitespace-nowrap">"Bill kitna hua?"</button>
+                <button onclick="runAiCommand('bill print karo')" class="px-2.5 py-1 rounded-full bg-white border border-forest-200 text-[11px] font-semibold text-forest-800 whitespace-nowrap">"Bill print karo"</button>
+            </div>
+
+            <!-- Chat Log -->
+            <div id="ai-chat" class="p-4 overflow-y-auto flex-1 space-y-2.5 text-xs bg-slate-50">
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 max-w-[85%] shadow-xs">
+                    Namaste! Main aapka <b>VIRASAT Assistant</b> hoon. Boliye ya likhiye:<br>
+                    • <i>"Table 2 kholo"</i> / <i>"Cabin 1 kholo"</i><br>
+                    • <i>"2 butter naan aur 1 handi chicken add karo"</i><br>
+                    • <i>"1 butter naan hata do"</i><br>
+                    • <i>"Paneer tikka out of stock kar do"</i><br>
+                    • <i>"Bill kitna hua?"</i> / <i>"UPI bill print karo"</i>
+                </div>
+            </div>
+
+            <!-- Mic + Offline Keyboard/Gboard Voice Input -->
+            <div class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+                <button id="ai-mic-btn" onclick="toggleVoiceRecognition()" class="w-11 h-11 rounded-full bg-forest-700 text-gold-400 flex items-center justify-center shrink-0">
+                    <i class="ph ph-microphone text-xl"></i>
+                </button>
+                <input id="ai-text-input" onkeydown="if(event.key==='Enter') submitAiText()" placeholder="Boliye ya type karein (Gboard Mic offline chalega)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs focus:outline-none focus:border-forest-700">
+                <button onclick="submitAiText()" class="px-3.5 py-2.5 rounded-xl bg-gold-500 text-forest-900 font-extrabold text-xs">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: OWNER PIN ==================== -->
+    <div id="pin-modal" class="fixed inset-0 z-[60] hidden bg-slate-900/70 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-5 space-y-3 text-center shadow-2xl">
+            <h3 class="font-bold text-sm text-forest-900">Owner PIN Required</h3>
+            <p id="pin-reason" class="text-xs text-slate-500">Enter 4-digit PIN to unlock.</p>
+            <input id="pin-input" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="w-32 mx-auto text-center text-2xl font-bold tracking-[0.35em] px-2 py-2 rounded-xl border-2 border-slate-300">
+            <p id="pin-err" class="hidden text-xs font-bold text-red-600">Galat PIN</p>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="document.getElementById('pin-modal').classList.add('hidden')" class="py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                <button onclick="checkPin()" class="py-2 rounded-xl bg-forest-700 text-white text-xs font-bold">Unlock</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const USERS_KEY = 'virasat_pro_users_v2';
+        const SESSION_KEY = 'virasat_pro_session_v2';
+        const CLOUD_URL = 'https://virasat-pos-sync-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+        const DEFAULT_TABLES = [
+            { id: 'cabin-1', name: 'Cabin 1 (Royal)', type: 'cabin' },
+            { id: 'cabin-2', name: 'Cabin 2 (Family)', type: 'cabin' },
+            { id: 'cabin-3', name: 'Cabin 3 (Couple)', type: 'cabin' },
+            { id: 'table-1', name: 'Table 1', type: 'hall' },
+            { id: 'table-2', name: 'Table 2', type: 'hall' },
+            { id: 'table-3', name: 'Table 3', type: 'hall' },
+            { id: 'table-4', name: 'Table 4', type: 'hall' },
+            { id: 'table-5', name: 'Table 5', type: 'hall' },
+            { id: 'table-6', name: 'Table 6', type: 'hall' },
+            { id: 'takeaway-1', name: 'Takeaway 1', type: 'takeaway' },
+            { id: 'takeaway-2', name: 'Online / Parcel', type: 'takeaway' }
+        ];
+
+        const DEFAULT_MENU = [
+            { id: 'm1', name: 'Paneer Tikka Angara', category: 'Starters', price: 240, veg: true, stock: 40, available: true },
+            { id: 'm2', name: 'Crispy Chilli Baby Corn', category: 'Starters', price: 190, veg: true, stock: 35, available: true },
+            { id: 'm3', name: 'Tandoori Chicken (Half)', category: 'Starters', price: 280, veg: false, stock: 25, available: true },
+            { id: 'm5', name: 'Virasat Shahi Paneer', category: 'Main Course', price: 270, veg: true, stock: 50, available: true },
+            { id: 'm6', name: 'Dal Makhani Heritage', category: 'Main Course', price: 210, veg: true, stock: 60, available: true },
+            { id: 'm8', name: 'Ranchi Handi Chicken', category: 'Main Course', price: 340, veg: false, stock: 30, available: true },
+            { id: 'm10', name: 'Butter Naan', category: 'Breads & Rice', price: 45, veg: true, stock: 120, available: true },
+            { id: 'm13', name: 'Subz Dum Biryani', category: 'Breads & Rice', price: 220, veg: true, stock: 40, available: true },
+            { id: 'm14', name: 'Chicken Dum Biryani', category: 'Breads & Rice', price: 280, veg: false, stock: 45, available: true },
+            { id: 'm15', name: 'Virgin Mint Mojito', category: 'Beverages', price: 110, veg: true, stock: 80, available: true },
+            { id: 'm17', name: 'Hot Gulab Jamun (2 Pcs)', category: 'Desserts', price: 80, veg: true, stock: 60, available: true }
+        ];
+
+        let currentUser = null;
+        let state = {
+            tables: DEFAULT_TABLES, menu: DEFAULT_MENU, activeOrders: {}, completedBills: [], invoiceCounter: 1001,
+            settings: { name: 'VIRASAT (विरासत)', upiId: 'virasat.ranchi@okicici', gstRate: 5, ownerPin: '1234', voiceAlert: true, syncUrl: CLOUD_URL },
+            updatedAt: 0
+        };
+        let activeTableId = 'cabin-1';
+        let catFilter = 'All';
+        let isOwner = true;
+        let pinCb = null;
+        let activeReceipt = null;
+
+        // ---------- AUTH ----------
+        async function sha256(txt) {
+            if (crypto?.subtle) {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            return txt;
+        }
+        function switchAuthTab(t) {
+            document.getElementById('login-form').classList.toggle('hidden', t !== 'login');
+            document.getElementById('signup-form').classList.toggle('hidden', t !== 'signup');
+            document.getElementById('atab-login').className = `py-2 rounded-lg text-xs font-bold ${t === 'login' ? 'bg-white text-forest-800 shadow-xs' : 'text-slate-500'}`;
+            document.getElementById('atab-signup').className = `py-2 rounded-lg text-xs font-bold ${t === 'signup' ? 'bg-white text-forest-800 shadow-xs' : 'text-slate-500'}`;
+        }
+        function showAuthErr(m) { const e = document.getElementById('auth-err'); e.textContent = m; e.classList.remove('hidden'); }
+
+        async function handleSignup(e) {
+            e.preventDefault();
+            const mobile = document.getElementById('reg-mobile').value.trim();
+            const pass = document.getElementById('reg-pass').value;
+            const email = document.getElementById('reg-email').value.trim();
+            if (!/^\d{10}$/.test(mobile)) return showAuthErr('Enter 10-digit mobile number.');
+            const passHash = await sha256(`${mobile}:${pass}`);
+            const reg = JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
+            reg[mobile] = { mobile, passHash, email };
+            localStorage.setItem(USERS_KEY, JSON.stringify(reg));
+            currentUser = { mobile, passHash };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+            saveState();
+            enterApp();
+        }
+        async function handleLogin(e) {
+            e.preventDefault();
+            const mobile = document.getElementById('login-mobile').value.trim();
+            const pass = document.getElementById('login-pass').value;
+            const passHash = await sha256(`${mobile}:${pass}`);
+            const reg = JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
+            let user = reg[mobile];
+            if (!user && navigator.onLine) {
+                try {
+                    const r = await fetch(`${CLOUD_URL}/virasat_vaults/${mobile}_${passHash.slice(0,16)}.json`);
+                    const rem = await r.json();
+                    if (rem && rem.updatedAt) {
+                        user = { mobile, passHash };
+                        reg[mobile] = user;
+                        localStorage.setItem(USERS_KEY, JSON.stringify(reg));
+                        localStorage.setItem(`virasat_pro_data_${mobile}`, JSON.stringify(rem));
+                    }
+                } catch {}
+            }
+            if (!user) return showAuthErr('Mobile not registered. Tap Register.');
+            if (user.passHash !== passHash) return showAuthErr('Incorrect password.');
+            currentUser = { mobile, passHash };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+            loadState();
+            enterApp();
+            pullCloud();
+        }
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem(SESSION_KEY);
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+        function enterApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            renderHeaderTable();
+            switchTab('pos');
+        }
+
+        // ---------- STORAGE & SYNC ----------
+        function loadState() {
+            if (!currentUser) return;
+            const raw = localStorage.getItem(`virasat_pro_data_${currentUser.mobile}`);
+            if (raw) {
+                const p = JSON.parse(raw);
+                state = { ...state, ...p, menu: (p.menu || DEFAULT_MENU).map(m => ({ ...m, available: m.available !== false })), settings: { ...state.settings, ...(p.settings || {}) } };
+            }
+        }
+        function saveState() {
+            if (!currentUser) return;
+            state.updatedAt = Date.now();
+            localStorage.setItem(`virasat_pro_data_${currentUser.mobile}`, JSON.stringify(state));
+            pushCloud();
+        }
+        async function pushCloud() {
+            const dot = document.getElementById('sync-dot');
+            if (!currentUser || !navigator.onLine) { if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400'; return; }
+            try {
+                const base = (state.settings.syncUrl || CLOUD_URL).replace(/\/+$/, '');
+                await fetch(`${base}/virasat_vaults/${currentUser.mobile}_${currentUser.passHash.slice(0,16)}.json`, {
+                    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state)
+                });
+                const pubMenu = state.menu.filter(m => m.available !== false && m.stock > 0);
+                fetch(`${base}/public_menu.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pubMenu) }).catch(()=>{});
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            } catch {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+            }
+        }
+        async function pullCloud() {
+            if (!currentUser || !navigator.onLine) return;
+            try {
+                const base = (state.settings.syncUrl || CLOUD_URL).replace(/\/+$/, '');
+                const r = await fetch(`${base}/virasat_vaults/${currentUser.mobile}_${currentUser.passHash.slice(0,16)}.json`);
+                const rem = await r.json();
+                if (rem && rem.updatedAt > (state.updatedAt || 0)) {
+                    state = { ...state, ...rem, menu: (rem.menu || DEFAULT_MENU).map(m => ({ ...m, available: m.available !== false })) };
+                    localStorage.setItem(`virasat_pro_data_${currentUser.mobile}`, JSON.stringify(state));
+                    renderPosMenu(); updateCartBar();
+                }
+            } catch {}
+        }
+        async function manualSync() { await pullCloud(); await pushCloud(); toast('Synced with cloud'); }
+
+        // ---------- HELPERS ----------
+        function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+        function toast(msg, warn = false) {
+            const d = document.createElement('div');
+            d.className = `${warn ? 'bg-amber-600' : 'bg-forest-800 border border-gold-500/40'} text-white px-4 py-2 rounded-xl shadow-lg text-xs font-bold`;
+            d.textContent = msg;
+            document.getElementById('toast-box').appendChild(d);
+            setTimeout(() => d.remove(), 2400);
+        }
+        function getOrder(tid = activeTableId) {
+            if (!state.activeOrders) state.activeOrders = {};
+            if (!state.activeOrders[tid]) state.activeOrders[tid] = { items: [], discountPct: 0, customerName: '', customerPhone: '' };
+            return state.activeOrders[tid];
+        }
+        function getOrderTotals(ord) {
+            const sub = (ord.items || []).reduce((s, i) => s + i.price * i.qty, 0);
+            const disc = sub * ((ord.discountPct || 0) / 100);
+            const tax = Math.max(0, sub - disc) * ((state.settings.gstRate || 0) / 100);
+            return { sub, disc, tax, total: Math.round(Math.max(0, sub - disc) + tax) };
+        }
+        function renderHeaderTable() {
+            const t = state.tables.find(x => x.id === activeTableId);
+            document.getElementById('active-table-chip').textContent = `${t ? t.name : activeTableId} ▾`;
+        }
+
+        // ---------- PIN LOCK ----------
+        function toggleRole() {
+            if (isOwner) {
+                isOwner = false; updateRoleUI(); toast('Staff Mode ON');
+            } else {
+                askPin('Owner Mode ke liye PIN dalein.', () => { isOwner = true; updateRoleUI(); toast('Owner Mode unlocked'); });
+            }
+        }
+        function updateRoleUI() {
+            document.getElementById('role-text').textContent = isOwner ? 'Owner' : 'Staff';
+            document.getElementById('role-icon').className = isOwner ? 'ph ph-shield-check' : 'ph ph-lock-key';
+        }
+        function askPin(reason, cb) {
+            if (isOwner) return cb();
+            pinCb = cb;
+            document.getElementById('pin-reason').textContent = reason;
+            document.getElementById('pin-input').value = '';
+            document.getElementById('pin-err').classList.add('hidden');
+            document.getElementById('pin-modal').classList.remove('hidden');
+        }
+        function checkPin() {
+            if (document.getElementById('pin-input').value === String(state.settings.ownerPin || '1234')) {
+                document.getElementById('pin-modal').classList.add('hidden');
+                if (pinCb) pinCb();
+            } else {
+                document.getElementById('pin-err').classList.remove('hidden');
+            }
+        }
+
+        // ---------- NAVIGATION ----------
+        function switchTab(name) {
+            if (name === 'settings' && !isOwner) return askPin('Settings kholne ke liye Owner PIN dalein.', () => { isOwner = true; updateRoleUI(); switchTab('settings'); });
+            document.querySelectorAll('.view-sec').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${name}`).classList.remove('hidden');
+            ['pos','tables','bills','settings'].forEach(n => {
+                document.getElementById(`ntab-${n}`).className = `flex flex-col items-center gap-0.5 text-[10px] w-16 ${n===name?'text-forest-700 font-bold':'text-slate-400 font-medium'}`;
+            });
+            if (name === 'pos') { renderPosMenu(); updateCartBar(); }
+            if (name === 'tables') renderTables();
+            if (name === 'bills') renderBills();
+            if (name === 'settings') loadSettings();
+        }
+
+        // ---------- POS MENU ----------
+        function renderPosMenu() {
+            const cats = ['All', ...new Set(state.menu.map(m => m.category))];
+            document.getElementById('cat-pills').innerHTML = cats.map(c => `
+                <button onclick="catFilter='${c}';renderPosMenu()" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${catFilter===c?'bg-forest-700 text-white':'bg-white text-slate-600 border border-slate-200'}">${c}</button>
+            `).join('');
+
+            const q = (document.getElementById('menu-search').value || '').toLowerCase();
+            const ord = getOrder();
+            const items = state.menu.filter(m => (catFilter==='All' || m.category===catFilter) && m.name.toLowerCase().includes(q));
+
+            document.getElementById('menu-grid').innerHTML = items.map(m => {
+                const oos = m.available === false || m.stock <= 0;
+                const inCart = (ord.items.find(i => i.id === m.id) || {}).qty || 0;
+                return `
+                <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center justify-between gap-2 ${oos?'opacity-55':''}">
+                    <div class="min-w-0 flex-1" onclick="${oos?'':`addQty('${m.id}',1)`}">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full ${m.veg?'bg-emerald-600':'bg-red-600'} shrink-0"></span>
+                            <p class="font-bold text-sm truncate ${oos?'line-through text-slate-400':'text-slate-900'}">${m.name}</p>
+                        </div>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="font-extrabold text-sm text-forest-800">${inr(m.price)}</span>
+                            <button onclick="event.stopPropagation();toggleStock('${m.id}')" class="px-1.5 py-0.5 rounded text-[9px] font-bold ${oos?'bg-red-100 text-red-700':'bg-emerald-50 text-emerald-700'}">${oos?'OUT':'IN'}</button>
+                        </div>
+                    </div>
+                    ${oos ? `<span class="text-[10px] font-bold text-red-600 px-2">Sold Out</span>` :
+                      inCart > 0 ? `<div class="flex items-center gap-1.5 bg-forest-50 p-1 rounded-xl border border-forest-200">
+                          <button onclick="addQty('${m.id}',-1)" class="w-8 h-8 rounded-lg bg-white font-bold text-base shadow-xs">-</button>
+                          <span class="w-5 text-center font-extrabold text-sm">${inCart}</span>
+                          <button onclick="addQty('${m.id}',1)" class="w-8 h-8 rounded-lg bg-forest-700 text-white font-bold text-base">+</button>
+                      </div>` :
+                      `<button onclick="addQty('${m.id}',1)" class="px-4 py-2 rounded-xl bg-forest-700 text-white font-bold text-xs">ADD</button>`
+                    }
+                </div>`;
+            }).join('');
+        }
+        function addQty(id, delta) {
+            const dish = state.menu.find(m => m.id === id);
+            if (!dish) return;
+            const ord = getOrder();
+            const ex = ord.items.find(i => i.id === id);
+            if (ex) {
+                ex.qty += delta;
+                if (ex.qty <= 0) ord.items = ord.items.filter(i => i.id !== id);
+            } else if (delta > 0) {
+                ord.items.push({ id: dish.id, name: dish.name, price: dish.price, qty: 1 });
+            }
+            saveState(); renderPosMenu(); updateCartBar();
+        }
+        function toggleStock(id) {
+            const d = state.menu.find(m => m.id === id);
+            if (!d) return;
+            d.available = !(d.available !== false && d.stock > 0);
+            if (d.available && d.stock <= 0) d.stock = 20;
+            saveState(); renderPosMenu();
+            toast(d.available ? `${d.name} In Stock` : `${d.name} Out of Stock`, !d.available);
+        }
+        function updateCartBar() {
+            const ord = getOrder();
+            const count = ord.items.reduce((s, i) => s + i.qty, 0);
+            const bar = document.getElementById('cart-bar');
+            if (count === 0) return bar.classList.add('hidden');
+            bar.classList.remove('hidden');
+            const t = state.tables.find(x => x.id === activeTableId);
+            document.getElementById('cart-bar-count').textContent = count;
+            document.getElementById('cart-bar-table').textContent = t ? t.name : activeTableId;
+            document.getElementById('cart-bar-total').textContent = inr(getOrderTotals(ord).total);
+        }
+
+        // ---------- TABLES ----------
+        function renderTables() {
+            const card = t => {
+                const ord = state.activeOrders?.[t.id];
+                const occ = ord && ord.items?.length > 0;
+                const tot = occ ? getOrderTotals(ord).total : 0;
+                return `<div onclick="activeTableId='${t.id}';renderHeaderTable();switchTab('pos')" class="p-3.5 rounded-2xl border-2 ${occ?'bg-amber-50 border-amber-400':'bg-white border-slate-200'}">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-sm text-slate-900">${t.name}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${occ?'bg-amber-200 text-amber-900':'bg-emerald-100 text-emerald-800'}">${occ?'Active':'Free'}</span>
+                    </div>
+                    <p class="text-xs mt-1 font-bold ${occ?'text-forest-800':'text-slate-400'}">${occ ? inr(tot) : 'Tap to order'}</p>
+                </div>`;
+            };
+            document.getElementById('tables-cabins').innerHTML = state.tables.filter(t=>t.type==='cabin').map(card).join('');
+            document.getElementById('tables-hall').innerHTML = state.tables.filter(t=>t.type==='hall').map(card).join('');
+            document.getElementById('tables-takeaway').innerHTML = state.tables.filter(t=>t.type==='takeaway').map(card).join('');
+        }
+
+        // ---------- CART SHEET & SETTLEMENT ----------
+        function openCartSheet() {
+            const ord = getOrder();
+            const t = state.tables.find(x => x.id === activeTableId);
+            document.getElementById('sheet-table-name').textContent = t ? t.name : activeTableId;
+            document.getElementById('cust-name').value = ord.customerName || '';
+            document.getElementById('cust-phone').value = ord.customerPhone || '';
+            document.getElementById('sh-disc').value = ord.discountPct || 0;
+            renderSheetItems();
+            document.getElementById('cart-sheet').classList.remove('hidden');
+        }
+        function closeCartSheet() { document.getElementById('cart-sheet').classList.add('hidden'); }
+        function saveGuestInfo() {
+            const ord = getOrder();
+            ord.customerName = document.getElementById('cust-name').value.trim();
+            ord.customerPhone = document.getElementById('cust-phone').value.trim();
+            saveState();
+        }
+        function onDiscountChange(el) {
+            if (!isOwner) { el.value = getOrder().discountPct || 0; return askPin('Discount ke liye Owner PIN dalein.', () => { isOwner = true; updateRoleUI(); }); }
+            getOrder().discountPct = Math.max(0, Math.min(100, parseFloat(el.value) || 0));
+            saveState(); renderSheetItems(); updateCartBar();
+        }
+        function renderSheetItems() {
+            const ord = getOrder();
+            const tot = getOrderTotals(ord);
+            document.getElementById('sheet-items').innerHTML = ord.items.map(i => `
+                <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+                    <div><p class="font-bold text-xs">${i.name}</p><p class="text-[10px] text-slate-500">${inr(i.price)} × ${i.qty}</p></div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="addQty('${i.id}',-1);renderSheetItems()" class="w-7 h-7 rounded-lg bg-white border font-bold">-</button>
+                        <span class="font-bold text-xs w-4 text-center">${i.qty}</span>
+                        <button onclick="addQty('${i.id}',1);renderSheetItems()" class="w-7 h-7 rounded-lg bg-forest-700 text-white font-bold">+</button>
+                    </div>
+                </div>`).join('');
+            document.getElementById('sh-sub').textContent = inr(tot.sub);
+            document.getElementById('sh-disc-amt').textContent = '-' + inr(tot.disc);
+            document.getElementById('sh-gst-lbl').textContent = `GST (${state.settings.gstRate || 0}%)`;
+            document.getElementById('sh-gst').textContent = inr(tot.tax);
+            document.getElementById('sh-total').textContent = inr(tot.total);
+        }
+        function settleBill(mode = 'UPI') {
+            const ord = getOrder();
+            if (!ord.items.length) return toast('Pehle item add karein', true);
+            const tot = getOrderTotals(ord);
+            const tbl = state.tables.find(x => x.id === activeTableId);
+            const bill = {
+                invoiceNo: `INV-${state.invoiceCounter++}`,
+                timestamp: new Date().toISOString(),
+                tableName: tbl ? tbl.name : activeTableId,
+                customerName: ord.customerName || '',
+                customerPhone: ord.customerPhone || '',
+                items: JSON.parse(JSON.stringify(ord.items)),
+                subtotal: tot.sub, discountAmt: tot.disc, gstRate: state.settings.gstRate || 0, gstAmt: tot.tax, total: tot.total, paymentMode: mode
+            };
+            state.completedBills.push(bill);
+            delete state.activeOrders[activeTableId];
+            saveState(); closeCartSheet(); renderPosMenu(); updateCartBar();
+            showReceipt(bill);
+            return bill;
+        }
+
+        // ---------- RECEIPT + COMPACT QR + WHATSAPP ----------
+        function showReceipt(b) {
+            activeReceipt = b;
+            document.getElementById('r-no').textContent = b.invoiceNo;
+            document.getElementById('r-table').textContent = b.tableName;
+            document.getElementById('r-mode').textContent = b.paymentMode;
+            document.getElementById('r-items').innerHTML = b.items.map(i => `<div class="flex justify-between"><span>${i.name} x${i.qty}</span><span>${inr(i.price*i.qty)}</span></div>`).join('');
+            document.getElementById('r-sub').textContent = inr(b.subtotal);
+            document.getElementById('r-disc-row').classList.toggle('hidden', !(b.discountAmt > 0));
+            document.getElementById('r-disc').textContent = '-' + inr(b.discountAmt);
+            document.getElementById('r-gst').textContent = inr(b.gstAmt);
+            document.getElementById('r-total').textContent = inr(b.total);
+            const upi = state.settings.upiId || 'virasat.ranchi@okicici';
+            document.getElementById('r-upi').textContent = upi;
+            const qr = document.getElementById('r-qr'); qr.innerHTML = '';
+            const uri = `upi://pay?pa=${encodeURIComponent(upi)}&pn=VIRASAT&am=${Number(b.total).toFixed(2)}&cu=INR&tn=${encodeURIComponent(b.invoiceNo)}`;
+            if (typeof QRCode !== 'undefined') new QRCode(qr, { text: uri, width: 84, height: 84, correctLevel: QRCode.CorrectLevel.L });
+            document.getElementById('receipt-modal').classList.remove('hidden');
+        }
+        function closeReceipt() { document.getElementById('receipt-modal').classList.add('hidden'); }
+        function sendWhatsApp() {
+            if (!activeReceipt) return;
+            const b = activeReceipt;
+            const upi = state.settings.upiId || 'virasat.ranchi@okicici';
+            const link = `upi://pay?pa=${encodeURIComponent(upi)}&pn=VIRASAT&am=${Number(b.total).toFixed(2)}&cu=INR&tn=${encodeURIComponent(b.invoiceNo)}`;
+            const lines = [`*VIRASAT (विरासत)*`, `Bill: ${b.invoiceNo} | ${b.tableName}`, `---`,
+                ...b.items.map(i => `${i.name} x${i.qty} = Rs.${(i.price*i.qty).toFixed(2)}`),
+                `---`, `*TOTAL: Rs.${Number(b.total).toFixed(2)}* (${b.paymentMode})`, `Pay UPI: ${link}`, `Thank you!`];
+            const ph = String(b.customerPhone || '').replace(/\D/g, '').slice(-10);
+            window.open(ph.length===10 ? `https://wa.me/91${ph}?text=${encodeURIComponent(lines.join('\n'))}` : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+        }
+
+        // ---------- BILLS & SETTINGS ----------
+        function renderBills() {
+            const today = new Date().toDateString();
+            const tBills = (state.completedBills || []).filter(b => new Date(b.timestamp).toDateString() === today);
+            document.getElementById('kpi-rev').textContent = inr(tBills.reduce((s,b)=>s+b.total,0));
+            document.getElementById('kpi-count').textContent = tBills.length;
+            document.getElementById('bills-list').innerHTML = [...(state.completedBills||[])].reverse().slice(0,25).map(b => `
+                <div onclick='showReceipt(${JSON.stringify(b).replace(/'/g,"&apos;")})' class="bg-white p-3 rounded-2xl border border-slate-200 flex justify-between items-center">
+                    <div><p class="font-bold text-xs">${b.invoiceNo} • ${b.tableName}</p><p class="text-[10px] text-slate-500">${b.paymentMode}</p></div>
+                    <span class="font-extrabold text-sm text-forest-800">${inr(b.total)}</span>
+                </div>`).join('') || `<p class="text-center text-xs text-slate-400 py-8">No bills yet</p>`;
+        }
+        function loadSettings() {
+            document.getElementById('set-upi').value = state.settings.upiId || '';
+            document.getElementById('set-gst').value = state.settings.gstRate ?? 5;
+            document.getElementById('set-pin').value = state.settings.ownerPin || '1234';
+            document.getElementById('set-voice-on').checked = state.settings.voiceAlert !== false;
+        }
+        function saveSettings() {
+            state.settings.upiId = document.getElementById('set-upi').value.trim();
+            state.settings.gstRate = parseFloat(document.getElementById('set-gst').value) || 0;
+            const pin = document.getElementById('set-pin').value.replace(/\D/g,'').slice(0,4);
+            if (pin.length===4) state.settings.ownerPin = pin;
+            state.settings.voiceAlert = document.getElementById('set-voice-on').checked;
+            saveState(); toast('Settings saved!');
+        }
+
+        // ==================== OFFLINE HINDI AI VOICE ASSISTANT ====================
+        let recognition = null;
+        let isListening = false;
+
+        function openAiPanel() { document.getElementById('ai-panel').classList.remove('hidden'); }
+        function closeAiPanel() { document.getElementById('ai-panel').classList.add('hidden'); stopListening(); }
+
+        function addAiBubble(text, isUser = false) {
+            const box = document.getElementById('ai-chat');
+            const d = document.createElement('div');
+            d.className = isUser
+                ? 'bg-forest-700 text-white rounded-2xl rounded-tr-none p-2.5 max-w-[85%] ml-auto font-medium'
+                : 'bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 max-w-[85%] shadow-xs text-slate-800';
+            d.innerHTML = text;
+            box.appendChild(d);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function speakHindi(text) {
+            if (state.settings.voiceAlert === false || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'hi-IN'; u.rate = 1.0;
+                window.speechSynthesis.speak(u);
+            } catch {}
+        }
+
+        function toggleVoiceRecognition() {
+            if (isListening) return stopListening();
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                addAiBubble('Is browser me live mic support nahi hai. Niche box me <b>Gboard ka mic</b> dabakar Hindi bolein (offline kaam karta hai).');
+                return;
+            }
+            recognition = new SR();
+            recognition.lang = 'hi-IN';
+            recognition.interimResults = false;
+            recognition.onstart = () => {
+                isListening = true;
+                document.getElementById('ai-mic-btn').classList.add('mic-listening');
+                document.getElementById('ai-status').textContent = 'Sun raha hoon... Boliye';
+            };
+            recognition.onresult = (e) => {
+                const transcript = e.results[0][0].transcript;
+                runAiCommand(transcript);
+            };
+            recognition.onerror = () => {
+                document.getElementById('ai-status').textContent = 'Offline / Mic error — Gboard mic use karein';
+                stopListening();
+            };
+            recognition.onend = () => stopListening();
+            try { recognition.start(); } catch { stopListening(); }
+        }
+        function stopListening() {
+            isListening = false;
+            document.getElementById('ai-mic-btn').classList.remove('mic-listening');
+            document.getElementById('ai-status').textContent = 'Ready • Offline AI Brain';
+            try { recognition && recognition.stop(); } catch {}
+        }
+        function submitAiText() {
+            const inp = document.getElementById('ai-text-input');
+            const val = inp.value.trim();
+            if (!val) return;
+            inp.value = '';
+            runAiCommand(val);
+        }
+
+        // Offline Natural Hindi/Hinglish Parser
+        function wordToNum(w) {
+            const map = { ek:1, one:1, 'एक':1, do:2, two:2, 'दो':2, teen:3, three:3, 'तीन':3, char:4, four:4, 'चार':4, paanch:5, panch:5, five:5, 'पांच':5, 'पाँच':5, chhe:6, che:6, six:6, saat:7, seven:7, aath:8, eight:8, nau:9, nine:9, das:10, ten:10 };
+            if (/^\d+$/.test(w)) return parseInt(w, 10);
+            return map[w] || 1;
+        }
+
+        function runAiCommand(rawText) {
+            addAiBubble(rawText, true);
+            const t = rawText.toLowerCase();
+
+            // 1. Switch Table / Cabin
+            const tableMatch = t.match(/(cabin|केबिन|table|टेबल)\s*(\d+)/);
+            if (tableMatch) {
+                const type = (tableMatch[1].includes('cabin') || tableMatch[1].includes('केबिन')) ? 'cabin' : 'table';
+                const targetId = `${type}-${tableMatch[2]}`;
+                const tbl = state.tables.find(x => x.id === targetId);
+                if (tbl) {
+                    activeTableId = tbl.id; renderHeaderTable(); renderPosMenu(); updateCartBar();
+                    const reply = `${tbl.name} khol diya hai.`;
+                    addAiBubble(reply); speakHindi(reply);
+                    if (!t.match(/(add|jod|dalo|hata|remove|bill|print|banao)/)) return;
+                }
+            }
+
+            // 2. Out of stock / In stock toggle
+            if (t.includes('out of stock') || t.includes('khatam') || t.includes('band')) {
+                const found = state.menu.find(m => t.includes(m.name.toLowerCase().split(' ')[0]) && t.includes(m.name.toLowerCase().split(' ').slice(-1)[0]) || t.includes(m.name.toLowerCase()));
+                if (found) {
+                    found.available = false; saveState(); renderPosMenu();
+                    const reply = `${found.name} ko Out of Stock kar diya hai.`;
+                    addAiBubble(reply); return speakHindi(reply);
+                }
+            }
+
+            // 3. Check total
+            if (t.includes('kitna') || t.includes('total')) {
+                const tot = getOrderTotals(getOrder()).total;
+                const tbl = state.tables.find(x => x.id === activeTableId);
+                const reply = `${tbl ? tbl.name : activeTableId} ka total ${tot} rupaye hai.`;
+                addAiBubble(reply); return speakHindi(reply);
+            }
+
+            // 4. Create & Print Bill
+            if (t.includes('bill') && (t.includes('print') || t.includes('banao') || t.includes('nikal') || t.includes('settle'))) {
+                const mode = t.includes('cash') ? 'Cash' : t.includes('card') ? 'Card' : 'UPI';
+                const ord = getOrder();
+                if (!ord.items.length) {
+                    const r = 'Is table par abhi koi item nahi hai.';
+                    addAiBubble(r); return speakHindi(r);
+                }
+                const b = settleBill(mode);
+                closeAiPanel();
+                const r = `Bill ${b.invoiceNo} bana diya hai. Total ${b.total} rupaye (${mode}).`;
+                speakHindi(r);
+                if (t.includes('print')) setTimeout(() => window.print(), 600);
+                return;
+            }
+
+            // 5. WhatsApp
+            if (t.includes('whatsapp')) {
+                if (activeReceipt) { sendWhatsApp(); return addAiBubble('WhatsApp receipt khol diya hai.'); }
+                return addAiBubble('Pehle bill banaiye, phir WhatsApp par bhej sakenge.');
+            }
+
+            // 6. Add / Remove Menu Items
+            const isRemove = t.includes('hata') || t.includes('remove') || t.includes('minus') || t.includes('cancel');
+            const added = [];
+            state.menu.forEach(m => {
+                const words = m.name.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).filter(w => w.length > 3);
+                const hit = t.includes(m.name.toLowerCase()) || (words.length >= 2 && words.every(w => t.includes(w))) || (words.length === 1 && t.includes(words[0]));
+                if (hit) {
+                    // Find quantity right before dish word
+                    const idx = t.indexOf(words[0] || m.name.toLowerCase());
+                    const before = t.slice(Math.max(0, idx - 18), idx).trim().split(/\s+/).pop();
+                    const qty = wordToNum(before);
+                    addQty(m.id, isRemove ? -qty : qty);
+                    added.push(`${qty} ${m.name}`);
+                }
+            });
+
+            if (added.length > 0) {
+                const tot = getOrderTotals(getOrder()).total;
+                const reply = `${added.join(', ')} ${isRemove ? 'hata diya' : 'add kar diya'}. Naya total ${tot} rupaye hai.`;
+                addAiBubble(reply); speakHindi(reply);
+            } else {
+                const reply = 'Samajh nahi aaya. Jaise boliye: "2 butter naan add karo", "Cabin 2 kholo", ya "bill print karo".';
+                addAiBubble(reply); speakHindi(reply);
+            }
+        }
+
+        // ---------- BOOT ----------
+        window.addEventListener('DOMContentLoaded', () => {
+            const s = localStorage.getItem(SESSION_KEY);
+            if (s) {
+                currentUser = JSON.parse(s);
+                loadState(); enterApp(); pullCloud();
+            }
+        });
+    </script>
+</body>
+</html>
