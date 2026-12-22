@@ -32,7 +32,7 @@
         }
     </script>
     <style>
-        body { -webkit-tap-highlight-color: transparent; }
+        body { -webkit-tap-highlight-color: transparent; font-size: 16px; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         @media print {
@@ -49,7 +49,7 @@
         .mic-listening { animation: pulse-ring 1.4s infinite; background: #dc2626 !important; color: #fff !important; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased pb-24 select-none">
+<body class="bg-slate-100 text-slate-900 antialiased pb-28 select-none">
 
     <!-- Toast -->
     <div id="toast-box" class="fixed top-3 inset-x-3 z-[70] flex flex-col items-center gap-2 pointer-events-none"></div>
@@ -57,27 +57,27 @@
     <!-- ==================== LOGIN / REGISTER ==================== -->
     <div id="auth-screen" class="fixed inset-0 z-50 bg-forest-900 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden border border-gold-500/30">
-            <div class="bg-forest-800 text-white px-6 py-6 text-center">
-                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-forest-900 font-extrabold text-2xl flex items-center justify-center mb-2">वि</div>
-                <h1 class="font-extrabold text-xl">VIRASAT <span class="text-gold-400">विरासत</span></h1>
-                <p class="text-[11px] text-forest-100/80 mt-0.5">Mobile POS + Hindi AI Voice Assistant</p>
+            <div class="bg-forest-800 text-white px-6 py-7 text-center">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-forest-900 font-extrabold text-3xl flex items-center justify-center mb-2.5">वि</div>
+                <h1 class="font-extrabold text-2xl">VIRASAT <span class="text-gold-400">विरासत</span></h1>
+                <p class="text-sm text-forest-100/90 mt-1">Mobile POS + Hindi AI Assistant</p>
             </div>
-            <div class="p-5 space-y-4">
-                <div id="auth-err" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold text-center"></div>
-                <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
-                    <button type="button" id="atab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-white text-forest-800 shadow-xs">Login</button>
-                    <button type="button" id="atab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-xs font-bold text-slate-500">Register</button>
+            <div class="p-6 space-y-4">
+                <div id="auth-err" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold text-center"></div>
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                    <button type="button" id="atab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-lg text-sm font-bold bg-white text-forest-800 shadow-xs">Login</button>
+                    <button type="button" id="atab-signup" onclick="switchAuthTab('signup')" class="py-2.5 rounded-lg text-sm font-bold text-slate-500">Register</button>
                 </div>
-                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3">
-                    <input type="tel" id="login-mobile" required maxlength="10" inputmode="numeric" placeholder="10-Digit Mobile Number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold">
-                    <input type="password" id="login-pass" required placeholder="Password" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm">
-                    <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 text-white font-bold text-sm">Sign In</button>
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3.5">
+                    <input type="tel" id="login-mobile" required maxlength="10" inputmode="numeric" placeholder="10-Digit Mobile Number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-base font-semibold">
+                    <input type="password" id="login-pass" required placeholder="Password" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-base">
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-forest-700 text-white font-bold text-base">Sign In</button>
                 </form>
-                <form id="signup-form" onsubmit="handleSignup(event)" class="hidden space-y-3">
-                    <input type="tel" id="reg-mobile" required maxlength="10" inputmode="numeric" placeholder="10-Digit Mobile Number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold">
-                    <input type="email" id="reg-email" required placeholder="Report Email (optional)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm">
-                    <input type="password" id="reg-pass" required minlength="4" placeholder="Create Password (min 4 chars)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm">
-                    <button type="submit" class="w-full py-3 rounded-xl bg-forest-700 text-white font-bold text-sm">Register & Launch</button>
+                <form id="signup-form" onsubmit="handleSignup(event)" class="hidden space-y-3.5">
+                    <input type="tel" id="reg-mobile" required maxlength="10" inputmode="numeric" placeholder="10-Digit Mobile Number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-base font-semibold">
+                    <input type="email" id="reg-email" required placeholder="Report Email (optional)" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-base">
+                    <input type="password" id="reg-pass" required minlength="4" placeholder="Create Password (min 4 chars)" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-base">
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-forest-700 text-white font-bold text-base">Register & Launch</button>
                 </form>
             </div>
         </div>
@@ -87,159 +87,159 @@
     <div id="app-shell" class="hidden">
 
         <!-- Compact Sticky Header -->
-        <header class="bg-forest-800 text-white sticky top-0 z-30 px-4 h-14 flex items-center justify-between shadow-md">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 text-forest-900 font-extrabold text-base flex items-center justify-center">वि</div>
+        <header class="bg-forest-800 text-white sticky top-0 z-30 px-4 h-16 flex items-center justify-between shadow-md">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-forest-900 font-extrabold text-xl flex items-center justify-center">वि</div>
                 <div class="leading-tight">
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-bold text-sm">VIRASAT</span>
-                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400" title="Status"></span>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-lg">VIRASAT</span>
+                        <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400" title="Status"></span>
                     </div>
-                    <p id="active-table-chip" onclick="switchTab('tables')" class="text-[11px] text-gold-400 font-semibold">Cabin 1 (Royal) ▾</p>
+                    <p id="active-table-chip" onclick="switchTab('tables')" class="text-sm text-gold-400 font-bold">Cabin 1 (Royal) ▾</p>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5">
-                <button onclick="toggleRole()" id="role-btn" class="px-2.5 py-1 rounded-lg bg-gold-500/20 border border-gold-400/50 text-gold-300 text-[11px] font-bold flex items-center gap-1">
-                    <i id="role-icon" class="ph ph-shield-check"></i> <span id="role-text">Owner</span>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleRole()" id="role-btn" class="px-3 py-1.5 rounded-xl bg-gold-500/20 border border-gold-400/50 text-gold-300 text-sm font-bold flex items-center gap-1.5">
+                    <i id="role-icon" class="ph ph-shield-check text-base"></i> <span id="role-text">Owner</span>
                 </button>
-                <button onclick="manualSync()" class="p-2 rounded-lg bg-forest-700 text-gold-400"><i class="ph ph-arrows-clockwise"></i></button>
+                <button onclick="manualSync()" class="p-2.5 rounded-xl bg-forest-700 text-gold-400 text-lg"><i class="ph ph-arrows-clockwise"></i></button>
             </div>
         </header>
 
-        <!-- VIEW 1: ORDER / POS (Default Mobile View) -->
-        <main id="view-pos" class="view-sec p-3 space-y-3">
+        <!-- VIEW 1: ORDER / POS -->
+        <main id="view-pos" class="view-sec p-3.5 space-y-3.5">
             <!-- Search Bar -->
             <div class="relative">
-                <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                <input type="text" id="menu-search" oninput="renderPosMenu()" placeholder="Search dish (Paneer, Biryani, Naan)..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm shadow-xs focus:outline-none focus:border-forest-700">
+                <i class="ph ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+                <input type="text" id="menu-search" oninput="renderPosMenu()" placeholder="Search dish (Paneer, Biryani, Naan)..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-slate-200 text-base font-medium shadow-xs focus:outline-none focus:border-forest-700">
             </div>
 
             <!-- Horizontal Category Pills -->
-            <div id="cat-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+            <div id="cat-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
-            <!-- Menu Cards (Thumb-Friendly) -->
-            <div id="menu-grid" class="grid grid-cols-1 gap-2.5"></div>
+            <!-- Menu Cards (Large & Thumb-Friendly) -->
+            <div id="menu-grid" class="grid grid-cols-1 gap-3"></div>
 
             <!-- Sticky Floating Cart Bar -->
-            <button id="cart-bar" onclick="openCartSheet()" class="hidden fixed bottom-20 inset-x-3 z-20 bg-forest-800 text-white rounded-2xl px-4 py-3.5 shadow-xl border border-gold-500/40 flex items-center justify-between active:scale-[0.98] transition">
-                <div class="flex items-center gap-2.5">
-                    <span id="cart-bar-count" class="px-2 py-0.5 rounded-lg bg-gold-500 text-forest-900 font-extrabold text-xs">0</span>
-                    <span class="font-bold text-sm" id="cart-bar-table">Cabin 1</span>
+            <button id="cart-bar" onclick="openCartSheet()" class="hidden fixed bottom-24 inset-x-3 z-20 bg-forest-800 text-white rounded-2xl px-5 py-4 shadow-xl border-2 border-gold-500/50 flex items-center justify-between active:scale-[0.98] transition">
+                <div class="flex items-center gap-3">
+                    <span id="cart-bar-count" class="px-2.5 py-1 rounded-lg bg-gold-500 text-forest-900 font-extrabold text-sm">0</span>
+                    <span class="font-bold text-base" id="cart-bar-table">Cabin 1</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span id="cart-bar-total" class="font-extrabold text-base text-gold-400">₹0</span>
-                    <i class="ph ph-caret-up text-lg"></i>
+                    <span id="cart-bar-total" class="font-extrabold text-xl text-gold-400">₹0</span>
+                    <i class="ph ph-caret-up text-xl"></i>
                 </div>
             </button>
         </main>
 
         <!-- VIEW 2: TABLES & CABINS -->
-        <main id="view-tables" class="view-sec hidden p-3 space-y-4">
-            <h2 class="font-bold text-base text-slate-900">Select Cabin / Table</h2>
-            <div class="space-y-3">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-forest-700">Private Cabins</p>
-                <div id="tables-cabins" class="grid grid-cols-1 gap-2.5"></div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-forest-700 pt-2">Main Dining Hall</p>
-                <div id="tables-hall" class="grid grid-cols-2 gap-2.5"></div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-forest-700 pt-2">Takeaway</p>
-                <div id="tables-takeaway" class="grid grid-cols-2 gap-2.5"></div>
+        <main id="view-tables" class="view-sec hidden p-3.5 space-y-4">
+            <h2 class="font-extrabold text-xl text-slate-900">Select Cabin / Table</h2>
+            <div class="space-y-3.5">
+                <p class="text-sm font-bold uppercase tracking-wider text-forest-700">Private Cabins</p>
+                <div id="tables-cabins" class="grid grid-cols-1 gap-3"></div>
+                <p class="text-sm font-bold uppercase tracking-wider text-forest-700 pt-2">Main Dining Hall</p>
+                <div id="tables-hall" class="grid grid-cols-2 gap-3"></div>
+                <p class="text-sm font-bold uppercase tracking-wider text-forest-700 pt-2">Takeaway</p>
+                <div id="tables-takeaway" class="grid grid-cols-2 gap-3"></div>
             </div>
         </main>
 
         <!-- VIEW 3: BILLS & TODAY SUMMARY -->
-        <main id="view-bills" class="view-sec hidden p-3 space-y-3">
-            <div class="grid grid-cols-2 gap-2.5">
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
-                    <p class="text-[10px] uppercase font-bold text-slate-400">Today's Sales</p>
-                    <p id="kpi-rev" class="text-xl font-extrabold text-forest-800 mt-0.5">₹0</p>
+        <main id="view-bills" class="view-sec hidden p-3.5 space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <p class="text-xs uppercase font-bold text-slate-400">Today's Sales</p>
+                    <p id="kpi-rev" class="text-2xl font-extrabold text-forest-800 mt-1">₹0</p>
                 </div>
-                <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
-                    <p class="text-[10px] uppercase font-bold text-slate-400">Bills Settled</p>
-                    <p id="kpi-count" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                    <p class="text-xs uppercase font-bold text-slate-400">Bills Settled</p>
+                    <p id="kpi-count" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
                 </div>
             </div>
-            <div id="bills-list" class="space-y-2"></div>
+            <div id="bills-list" class="space-y-2.5"></div>
         </main>
 
         <!-- VIEW 4: SETTINGS & STOCK -->
-        <main id="view-settings" class="view-sec hidden p-3 space-y-4">
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
-                <h3 class="font-bold text-sm text-forest-800">POS & Voice Settings</h3>
+        <main id="view-settings" class="view-sec hidden p-3.5 space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+                <h3 class="font-extrabold text-lg text-forest-800">POS & Voice Settings</h3>
                 <div>
-                    <label class="text-[11px] font-bold text-slate-500">UPI ID (For Dynamic QR)</label>
-                    <input id="set-upi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mt-1">
+                    <label class="text-sm font-bold text-slate-600">UPI ID (For Dynamic QR)</label>
+                    <input id="set-upi" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-base mt-1 font-medium">
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="text-[11px] font-bold text-slate-500">GST (%)</label>
-                        <input id="set-gst" type="number" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mt-1">
+                        <label class="text-sm font-bold text-slate-600">GST (%)</label>
+                        <input id="set-gst" type="number" step="0.5" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-base mt-1 font-bold">
                     </div>
                     <div>
-                        <label class="text-[11px] font-bold text-slate-500">Owner PIN (4 digits)</label>
-                        <input id="set-pin" type="password" maxlength="4" inputmode="numeric" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold tracking-widest mt-1">
+                        <label class="text-sm font-bold text-slate-600">Owner PIN (4 digits)</label>
+                        <input id="set-pin" type="password" maxlength="4" inputmode="numeric" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-base font-bold tracking-widest mt-1">
                     </div>
                 </div>
-                <label class="flex items-center justify-between p-2.5 rounded-xl bg-forest-50 border border-forest-100">
-                    <span class="text-xs font-bold text-forest-900">Hindi Voice Replies</span>
-                    <input type="checkbox" id="set-voice-on" class="w-5 h-5 accent-forest-700">
+                <label class="flex items-center justify-between p-3.5 rounded-xl bg-forest-50 border border-forest-100">
+                    <span class="text-base font-bold text-forest-900">Hindi Voice Replies</span>
+                    <input type="checkbox" id="set-voice-on" class="w-6 h-6 accent-forest-700">
                 </label>
-                <button onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-forest-700 text-white font-bold text-xs">Save Settings</button>
+                <button onclick="saveSettings()" class="w-full py-3.5 rounded-xl bg-forest-700 text-white font-bold text-base">Save Settings</button>
             </div>
-            <button onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 font-bold text-xs">Logout</button>
+            <button onclick="logoutUser()" class="w-full py-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 font-bold text-base">Logout</button>
         </main>
 
         <!-- ==================== BOTTOM NAVIGATION + CENTER HINDI AI MIC ==================== -->
-        <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 h-16 px-2 flex items-center justify-around shadow-lg">
-            <button onclick="switchTab('pos')" id="ntab-pos" class="flex flex-col items-center gap-0.5 text-forest-700 font-bold text-[10px] w-16">
-                <i class="ph ph-fork-knife text-xl"></i> Order
+        <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 h-20 px-2 flex items-center justify-around shadow-lg">
+            <button onclick="switchTab('pos')" id="ntab-pos" class="flex flex-col items-center gap-1 text-forest-700 font-bold text-xs w-18">
+                <i class="ph ph-fork-knife text-2xl"></i> Order
             </button>
-            <button onclick="switchTab('tables')" id="ntab-tables" class="flex flex-col items-center gap-0.5 text-slate-400 font-medium text-[10px] w-16">
-                <i class="ph ph-armchair text-xl"></i> Tables
+            <button onclick="switchTab('tables')" id="ntab-tables" class="flex flex-col items-center gap-1 text-slate-400 font-semibold text-xs w-18">
+                <i class="ph ph-armchair text-2xl"></i> Tables
             </button>
 
             <!-- Floating Center Hindi AI Mic -->
-            <button onclick="openAiPanel()" id="fab-mic" class="-mt-7 w-14 h-14 rounded-full bg-gradient-to-br from-forest-700 to-forest-900 text-gold-400 border-4 border-white shadow-xl flex items-center justify-center active:scale-95 transition">
-                <i class="ph ph-microphone text-2xl"></i>
+            <button onclick="openAiPanel()" id="fab-mic" class="-mt-8 w-16 h-16 rounded-full bg-gradient-to-br from-forest-700 to-forest-900 text-gold-400 border-4 border-white shadow-xl flex items-center justify-center active:scale-95 transition">
+                <i class="ph ph-microphone text-3xl"></i>
             </button>
 
-            <button onclick="switchTab('bills')" id="ntab-bills" class="flex flex-col items-center gap-0.5 text-slate-400 font-medium text-[10px] w-16">
-                <i class="ph ph-receipt text-xl"></i> Bills
+            <button onclick="switchTab('bills')" id="ntab-bills" class="flex flex-col items-center gap-1 text-slate-400 font-semibold text-xs w-18">
+                <i class="ph ph-receipt text-2xl"></i> Bills
             </button>
-            <button onclick="switchTab('settings')" id="ntab-settings" class="flex flex-col items-center gap-0.5 text-slate-400 font-medium text-[10px] w-16">
-                <i class="ph ph-gear text-xl"></i> Settings
+            <button onclick="switchTab('settings')" id="ntab-settings" class="flex flex-col items-center gap-1 text-slate-400 font-semibold text-xs w-18">
+                <i class="ph ph-gear text-2xl"></i> Settings
             </button>
         </nav>
     </div>
 
     <!-- ==================== BOTTOM SHEET: CART & CHECKOUT ==================== -->
     <div id="cart-sheet" class="fixed inset-0 z-40 hidden bg-slate-900/60 flex items-end">
-        <div class="bg-white w-full rounded-t-3xl max-h-[88vh] flex flex-col overflow-hidden">
+        <div class="bg-white w-full rounded-t-3xl max-h-[90vh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 bg-forest-900 text-white flex items-center justify-between">
                 <div>
-                    <p class="text-[10px] uppercase tracking-wider text-gold-400 font-bold">Active Order</p>
-                    <h3 id="sheet-table-name" class="font-bold text-base">Cabin 1</h3>
+                    <p class="text-xs uppercase tracking-wider text-gold-400 font-bold">Active Order</p>
+                    <h3 id="sheet-table-name" class="font-extrabold text-xl">Cabin 1</h3>
                 </div>
-                <button onclick="closeCartSheet()" class="text-forest-200 text-xl"><i class="ph ph-x"></i></button>
+                <button onclick="closeCartSheet()" class="text-forest-200 text-2xl p-1"><i class="ph ph-x"></i></button>
             </div>
-            <div class="px-4 py-2 bg-slate-50 border-b border-slate-100 grid grid-cols-2 gap-2">
-                <input id="cust-name" onchange="saveGuestInfo()" placeholder="Guest Name" class="px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white">
-                <input id="cust-phone" onchange="saveGuestInfo()" maxlength="10" inputmode="numeric" placeholder="WhatsApp Number" class="px-2.5 py-2 rounded-lg border border-slate-200 text-xs bg-white">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-100 grid grid-cols-2 gap-2.5">
+                <input id="cust-name" onchange="saveGuestInfo()" placeholder="Guest Name" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-medium">
+                <input id="cust-phone" onchange="saveGuestInfo()" maxlength="10" inputmode="numeric" placeholder="WhatsApp Number" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-medium">
             </div>
-            <div id="sheet-items" class="p-4 overflow-y-auto flex-1 space-y-2.5"></div>
-            <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-2 text-xs">
-                <div class="flex justify-between"><span>Subtotal</span><span id="sh-sub" class="font-bold">₹0</span></div>
-                <div class="flex justify-between items-center">
-                    <span>Discount (%) <input id="sh-disc" type="number" min="0" max="100" value="0" oninput="onDiscountChange(this)" class="w-12 px-1 py-0.5 rounded border border-slate-300 text-center bg-white font-bold"></span>
+            <div id="sheet-items" class="p-4 overflow-y-auto flex-1 space-y-3"></div>
+            <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-2.5 text-sm">
+                <div class="flex justify-between font-medium"><span>Subtotal</span><span id="sh-sub" class="font-bold">₹0</span></div>
+                <div class="flex justify-between items-center font-medium">
+                    <span>Discount (%) <input id="sh-disc" type="number" min="0" max="100" value="0" oninput="onDiscountChange(this)" class="w-14 px-1.5 py-1 rounded-lg border border-slate-300 text-center bg-white font-bold text-sm"></span>
                     <span id="sh-disc-amt" class="text-emerald-600 font-bold">-₹0</span>
                 </div>
-                <div class="flex justify-between"><span id="sh-gst-lbl">GST (5%)</span><span id="sh-gst" class="font-bold">₹0</span></div>
-                <div class="flex justify-between text-base font-extrabold pt-1.5 border-t border-slate-300">
+                <div class="flex justify-between font-medium"><span id="sh-gst-lbl">GST (5%)</span><span id="sh-gst" class="font-bold">₹0</span></div>
+                <div class="flex justify-between text-xl font-extrabold pt-2 border-t border-slate-300">
                     <span>Total</span><span id="sh-total" class="text-forest-700">₹0</span>
                 </div>
-                <div class="grid grid-cols-3 gap-2 pt-2">
-                    <button onclick="settleBill('UPI')" class="py-3 rounded-xl bg-purple-700 text-white font-bold text-xs">UPI QR</button>
-                    <button onclick="settleBill('Cash')" class="py-3 rounded-xl bg-emerald-700 text-white font-bold text-xs">Cash</button>
-                    <button onclick="settleBill('Card')" class="py-3 rounded-xl bg-slate-800 text-white font-bold text-xs">Card</button>
+                <div class="grid grid-cols-3 gap-2.5 pt-2">
+                    <button onclick="settleBill('UPI')" class="py-3.5 rounded-xl bg-purple-700 text-white font-extrabold text-sm">UPI QR</button>
+                    <button onclick="settleBill('Cash')" class="py-3.5 rounded-xl bg-emerald-700 text-white font-extrabold text-sm">Cash</button>
+                    <button onclick="settleBill('Card')" class="py-3.5 rounded-xl bg-slate-800 text-white font-extrabold text-sm">Card</button>
                 </div>
             </div>
         </div>
@@ -247,64 +247,64 @@
 
     <!-- ==================== MODAL: RECEIPT + COMPACT UPI QR + WHATSAPP ==================== -->
     <div id="receipt-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xs w-full overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
-            <div id="printable-receipt" class="p-4 overflow-y-auto font-mono text-[11px] text-slate-900 space-y-2.5">
-                <div class="text-center border-b border-dashed border-slate-400 pb-2">
-                    <h2 class="font-extrabold text-sm">VIRASAT (विरासत)</h2>
-                    <p class="text-[10px] text-slate-600">Opp. Transport Nagar, Sukurhutu, Ranchi</p>
+        <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+            <div id="printable-receipt" class="p-5 overflow-y-auto font-mono text-sm text-slate-900 space-y-3">
+                <div class="text-center border-b border-dashed border-slate-400 pb-2.5">
+                    <h2 class="font-extrabold text-lg">VIRASAT (विरासत)</h2>
+                    <p class="text-xs text-slate-600">Opp. Transport Nagar, Sukurhutu, Ranchi</p>
                 </div>
-                <div class="flex justify-between text-[10px] border-b border-dashed border-slate-400 pb-1.5">
+                <div class="flex justify-between text-xs border-b border-dashed border-slate-400 pb-2">
                     <span>Bill: <b id="r-no"></b></span>
-                    <span id="r-table"></span>
+                    <span id="r-table" class="font-bold"></span>
                 </div>
-                <div id="r-items" class="space-y-1"></div>
-                <div class="border-t border-dashed border-slate-400 pt-1.5 space-y-0.5 text-[10px]">
+                <div id="r-items" class="space-y-1.5 text-xs"></div>
+                <div class="border-t border-dashed border-slate-400 pt-2 space-y-1 text-xs">
                     <div class="flex justify-between"><span>Subtotal</span><span id="r-sub"></span></div>
                     <div id="r-disc-row" class="hidden flex justify-between"><span>Discount</span><span id="r-disc"></span></div>
                     <div class="flex justify-between"><span>GST</span><span id="r-gst"></span></div>
-                    <div class="flex justify-between font-extrabold text-xs pt-1 border-t border-slate-400">
+                    <div class="flex justify-between font-extrabold text-base pt-1.5 border-t border-slate-400">
                         <span>TOTAL (<span id="r-mode"></span>)</span><span id="r-total"></span>
                     </div>
                 </div>
-                <div class="text-center border-t border-dashed border-slate-400 pt-2">
-                    <p class="text-[9px] font-bold uppercase mb-1">Scan to Pay</p>
-                    <div id="r-qr" class="inline-block p-1 bg-white border border-slate-200 rounded"></div>
-                    <p id="r-upi" class="text-[9px] text-slate-600 mt-0.5"></p>
+                <div class="text-center border-t border-dashed border-slate-400 pt-2.5">
+                    <p class="text-[11px] font-bold uppercase mb-1">Scan to Pay</p>
+                    <div id="r-qr" class="inline-block p-1.5 bg-white border border-slate-200 rounded"></div>
+                    <p id="r-upi" class="text-[11px] text-slate-600 mt-1"></p>
                 </div>
             </div>
             <div class="p-3 bg-slate-50 border-t border-slate-200 grid grid-cols-3 gap-2 no-print">
-                <button onclick="sendWhatsApp()" class="py-2 rounded-xl bg-[#25D366] text-white font-bold text-xs">WhatsApp</button>
-                <button onclick="window.print()" class="py-2 rounded-xl bg-forest-700 text-white font-bold text-xs">Print</button>
-                <button onclick="closeReceipt()" class="py-2 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">Close</button>
+                <button onclick="sendWhatsApp()" class="py-3 rounded-xl bg-[#25D366] text-white font-bold text-sm">WhatsApp</button>
+                <button onclick="window.print()" class="py-3 rounded-xl bg-forest-700 text-white font-bold text-sm">Print</button>
+                <button onclick="closeReceipt()" class="py-3 rounded-xl bg-slate-200 text-slate-800 font-bold text-sm">Close</button>
             </div>
         </div>
     </div>
 
     <!-- ==================== MODAL: HINDI OFFLINE AI ASSISTANT ==================== -->
     <div id="ai-panel" class="fixed inset-0 z-50 hidden bg-slate-900/65 flex items-end">
-        <div class="bg-white w-full rounded-t-3xl max-h-[82vh] flex flex-col overflow-hidden">
-            <div class="px-5 py-3.5 bg-forest-900 text-white flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <i class="ph ph-sparkle text-gold-400 text-lg"></i>
+        <div class="bg-white w-full rounded-t-3xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 bg-forest-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="ph ph-sparkle text-gold-400 text-xl"></i>
                     <div>
-                        <h3 class="font-bold text-sm">VIRASAT Hindi AI Assistant</h3>
-                        <p id="ai-status" class="text-[10px] text-gold-300">Ready • Offline AI Brain</p>
+                        <h3 class="font-extrabold text-base">VIRASAT Hindi AI Assistant</h3>
+                        <p id="ai-status" class="text-xs text-gold-300">Ready • Offline AI Brain</p>
                     </div>
                 </div>
-                <button onclick="closeAiPanel()" class="text-forest-200 text-xl"><i class="ph ph-x"></i></button>
+                <button onclick="closeAiPanel()" class="text-forest-200 text-2xl p-1"><i class="ph ph-x"></i></button>
             </div>
 
             <!-- Quick Example Chips -->
-            <div class="px-3 py-2 bg-forest-50 border-b border-forest-100 flex gap-1.5 overflow-x-auto no-scrollbar">
-                <button onclick="runAiCommand('Cabin 1 kholo')" class="px-2.5 py-1 rounded-full bg-white border border-forest-200 text-[11px] font-semibold text-forest-800 whitespace-nowrap">"Cabin 1 kholo"</button>
-                <button onclick="runAiCommand('2 butter naan aur 1 shahi paneer add karo')" class="px-2.5 py-1 rounded-full bg-white border border-forest-200 text-[11px] font-semibold text-forest-800 whitespace-nowrap">"+ 2 Naan, 1 Shahi Paneer"</button>
-                <button onclick="runAiCommand('bill kitna hua')" class="px-2.5 py-1 rounded-full bg-white border border-forest-200 text-[11px] font-semibold text-forest-800 whitespace-nowrap">"Bill kitna hua?"</button>
-                <button onclick="runAiCommand('bill print karo')" class="px-2.5 py-1 rounded-full bg-white border border-forest-200 text-[11px] font-semibold text-forest-800 whitespace-nowrap">"Bill print karo"</button>
+            <div class="px-3.5 py-2.5 bg-forest-50 border-b border-forest-100 flex gap-2 overflow-x-auto no-scrollbar">
+                <button onclick="runAiCommand('Cabin 1 kholo')" class="px-3.5 py-2 rounded-full bg-white border border-forest-200 text-sm font-bold text-forest-800 whitespace-nowrap">"Cabin 1 kholo"</button>
+                <button onclick="runAiCommand('2 butter naan aur 1 shahi paneer add karo')" class="px-3.5 py-2 rounded-full bg-white border border-forest-200 text-sm font-bold text-forest-800 whitespace-nowrap">"+ 2 Naan, 1 Shahi Paneer"</button>
+                <button onclick="runAiCommand('bill kitna hua')" class="px-3.5 py-2 rounded-full bg-white border border-forest-200 text-sm font-bold text-forest-800 whitespace-nowrap">"Bill kitna hua?"</button>
+                <button onclick="runAiCommand('bill print karo')" class="px-3.5 py-2 rounded-full bg-white border border-forest-200 text-sm font-bold text-forest-800 whitespace-nowrap">"Bill print karo"</button>
             </div>
 
             <!-- Chat Log -->
-            <div id="ai-chat" class="p-4 overflow-y-auto flex-1 space-y-2.5 text-xs bg-slate-50">
-                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 max-w-[85%] shadow-xs">
+            <div id="ai-chat" class="p-4 overflow-y-auto flex-1 space-y-3 text-[15px] leading-relaxed bg-slate-50">
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3.5 max-w-[90%] shadow-xs">
                     Namaste! Main aapka <b>VIRASAT Assistant</b> hoon. Boliye ya likhiye:<br>
                     • <i>"Table 2 kholo"</i> / <i>"Cabin 1 kholo"</i><br>
                     • <i>"2 butter naan aur 1 handi chicken add karo"</i><br>
@@ -315,26 +315,26 @@
             </div>
 
             <!-- Mic + Offline Keyboard/Gboard Voice Input -->
-            <div class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
-                <button id="ai-mic-btn" onclick="toggleVoiceRecognition()" class="w-11 h-11 rounded-full bg-forest-700 text-gold-400 flex items-center justify-center shrink-0">
-                    <i class="ph ph-microphone text-xl"></i>
+            <div class="p-3.5 bg-white border-t border-slate-200 flex items-center gap-2.5">
+                <button id="ai-mic-btn" onclick="toggleVoiceRecognition()" class="w-12 h-12 rounded-full bg-forest-700 text-gold-400 flex items-center justify-center shrink-0">
+                    <i class="ph ph-microphone text-2xl"></i>
                 </button>
-                <input id="ai-text-input" onkeydown="if(event.key==='Enter') submitAiText()" placeholder="Boliye ya type karein (Gboard Mic offline chalega)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs focus:outline-none focus:border-forest-700">
-                <button onclick="submitAiText()" class="px-3.5 py-2.5 rounded-xl bg-gold-500 text-forest-900 font-extrabold text-xs">Send</button>
+                <input id="ai-text-input" onkeydown="if(event.key==='Enter') submitAiText()" placeholder="Boliye ya type karein..." class="flex-1 px-4 py-3 rounded-xl bg-slate-100 border border-slate-300 text-base focus:outline-none focus:border-forest-700">
+                <button onclick="submitAiText()" class="px-4 py-3 rounded-xl bg-gold-500 text-forest-900 font-extrabold text-sm">Send</button>
             </div>
         </div>
     </div>
 
     <!-- ==================== MODAL: OWNER PIN ==================== -->
     <div id="pin-modal" class="fixed inset-0 z-[60] hidden bg-slate-900/70 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xs w-full p-5 space-y-3 text-center shadow-2xl">
-            <h3 class="font-bold text-sm text-forest-900">Owner PIN Required</h3>
-            <p id="pin-reason" class="text-xs text-slate-500">Enter 4-digit PIN to unlock.</p>
-            <input id="pin-input" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="w-32 mx-auto text-center text-2xl font-bold tracking-[0.35em] px-2 py-2 rounded-xl border-2 border-slate-300">
-            <p id="pin-err" class="hidden text-xs font-bold text-red-600">Galat PIN</p>
-            <div class="grid grid-cols-2 gap-2">
-                <button onclick="document.getElementById('pin-modal').classList.add('hidden')" class="py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-                <button onclick="checkPin()" class="py-2 rounded-xl bg-forest-700 text-white text-xs font-bold">Unlock</button>
+        <div class="bg-white rounded-2xl max-w-xs w-full p-6 space-y-4 text-center shadow-2xl">
+            <h3 class="font-extrabold text-lg text-forest-900">Owner PIN Required</h3>
+            <p id="pin-reason" class="text-sm text-slate-600">Enter 4-digit PIN to unlock.</p>
+            <input id="pin-input" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="w-36 mx-auto text-center text-3xl font-extrabold tracking-[0.35em] px-2 py-2.5 rounded-xl border-2 border-slate-300">
+            <p id="pin-err" class="hidden text-sm font-bold text-red-600">Galat PIN</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="document.getElementById('pin-modal').classList.add('hidden')" class="py-3 rounded-xl bg-slate-100 text-sm font-bold">Cancel</button>
+                <button onclick="checkPin()" class="py-3 rounded-xl bg-forest-700 text-white text-sm font-bold">Unlock</button>
             </div>
         </div>
     </div>
@@ -395,8 +395,8 @@
         function switchAuthTab(t) {
             document.getElementById('login-form').classList.toggle('hidden', t !== 'login');
             document.getElementById('signup-form').classList.toggle('hidden', t !== 'signup');
-            document.getElementById('atab-login').className = `py-2 rounded-lg text-xs font-bold ${t === 'login' ? 'bg-white text-forest-800 shadow-xs' : 'text-slate-500'}`;
-            document.getElementById('atab-signup').className = `py-2 rounded-lg text-xs font-bold ${t === 'signup' ? 'bg-white text-forest-800 shadow-xs' : 'text-slate-500'}`;
+            document.getElementById('atab-login').className = `py-2.5 rounded-lg text-sm font-bold ${t === 'login' ? 'bg-white text-forest-800 shadow-xs' : 'text-slate-500'}`;
+            document.getElementById('atab-signup').className = `py-2.5 rounded-lg text-sm font-bold ${t === 'signup' ? 'bg-white text-forest-800 shadow-xs' : 'text-slate-500'}`;
         }
         function showAuthErr(m) { const e = document.getElementById('auth-err'); e.textContent = m; e.classList.remove('hidden'); }
 
@@ -472,7 +472,7 @@
         }
         async function pushCloud() {
             const dot = document.getElementById('sync-dot');
-            if (!currentUser || !navigator.onLine) { if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400'; return; }
+            if (!currentUser || !navigator.onLine) { if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400'; return; }
             try {
                 const base = (state.settings.syncUrl || CLOUD_URL).replace(/\/+$/, '');
                 await fetch(`${base}/virasat_vaults/${currentUser.mobile}_${currentUser.passHash.slice(0,16)}.json`, {
@@ -480,9 +480,9 @@
                 });
                 const pubMenu = state.menu.filter(m => m.available !== false && m.stock > 0);
                 fetch(`${base}/public_menu.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pubMenu) }).catch(()=>{});
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
             } catch {
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
             }
         }
         async function pullCloud() {
@@ -504,7 +504,7 @@
         function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
         function toast(msg, warn = false) {
             const d = document.createElement('div');
-            d.className = `${warn ? 'bg-amber-600' : 'bg-forest-800 border border-gold-500/40'} text-white px-4 py-2 rounded-xl shadow-lg text-xs font-bold`;
+            d.className = `${warn ? 'bg-amber-600' : 'bg-forest-800 border border-gold-500/40'} text-white px-5 py-2.5 rounded-xl shadow-lg text-sm font-bold`;
             d.textContent = msg;
             document.getElementById('toast-box').appendChild(d);
             setTimeout(() => d.remove(), 2400);
@@ -535,7 +535,7 @@
         }
         function updateRoleUI() {
             document.getElementById('role-text').textContent = isOwner ? 'Owner' : 'Staff';
-            document.getElementById('role-icon').className = isOwner ? 'ph ph-shield-check' : 'ph ph-lock-key';
+            document.getElementById('role-icon').className = isOwner ? 'ph ph-shield-check text-base' : 'ph ph-lock-key text-base';
         }
         function askPin(reason, cb) {
             if (isOwner) return cb();
@@ -560,7 +560,7 @@
             document.querySelectorAll('.view-sec').forEach(v => v.classList.add('hidden'));
             document.getElementById(`view-${name}`).classList.remove('hidden');
             ['pos','tables','bills','settings'].forEach(n => {
-                document.getElementById(`ntab-${n}`).className = `flex flex-col items-center gap-0.5 text-[10px] w-16 ${n===name?'text-forest-700 font-bold':'text-slate-400 font-medium'}`;
+                document.getElementById(`ntab-${n}`).className = `flex flex-col items-center gap-1 text-xs w-18 ${n===name?'text-forest-700 font-bold':'text-slate-400 font-semibold'}`;
             });
             if (name === 'pos') { renderPosMenu(); updateCartBar(); }
             if (name === 'tables') renderTables();
@@ -572,7 +572,7 @@
         function renderPosMenu() {
             const cats = ['All', ...new Set(state.menu.map(m => m.category))];
             document.getElementById('cat-pills').innerHTML = cats.map(c => `
-                <button onclick="catFilter='${c}';renderPosMenu()" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${catFilter===c?'bg-forest-700 text-white':'bg-white text-slate-600 border border-slate-200'}">${c}</button>
+                <button onclick="catFilter='${c}';renderPosMenu()" class="px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap ${catFilter===c?'bg-forest-700 text-white':'bg-white text-slate-700 border border-slate-200'}">${c}</button>
             `).join('');
 
             const q = (document.getElementById('menu-search').value || '').toLowerCase();
@@ -583,24 +583,24 @@
                 const oos = m.available === false || m.stock <= 0;
                 const inCart = (ord.items.find(i => i.id === m.id) || {}).qty || 0;
                 return `
-                <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center justify-between gap-2 ${oos?'opacity-55':''}">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between gap-3 ${oos?'opacity-55':''}">
                     <div class="min-w-0 flex-1" onclick="${oos?'':`addQty('${m.id}',1)`}">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full ${m.veg?'bg-emerald-600':'bg-red-600'} shrink-0"></span>
-                            <p class="font-bold text-sm truncate ${oos?'line-through text-slate-400':'text-slate-900'}">${m.name}</p>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full ${m.veg?'bg-emerald-600':'bg-red-600'} shrink-0"></span>
+                            <p class="font-extrabold text-base leading-snug ${oos?'line-through text-slate-400':'text-slate-900'}">${m.name}</p>
                         </div>
-                        <div class="flex items-center gap-2 mt-1">
-                            <span class="font-extrabold text-sm text-forest-800">${inr(m.price)}</span>
-                            <button onclick="event.stopPropagation();toggleStock('${m.id}')" class="px-1.5 py-0.5 rounded text-[9px] font-bold ${oos?'bg-red-100 text-red-700':'bg-emerald-50 text-emerald-700'}">${oos?'OUT':'IN'}</button>
+                        <div class="flex items-center gap-2.5 mt-1.5">
+                            <span class="font-extrabold text-lg text-forest-800">${inr(m.price)}</span>
+                            <button onclick="event.stopPropagation();toggleStock('${m.id}')" class="px-2 py-0.5 rounded-md text-xs font-bold ${oos?'bg-red-100 text-red-700':'bg-emerald-50 text-emerald-700'}">${oos?'OUT':'IN'}</button>
                         </div>
                     </div>
-                    ${oos ? `<span class="text-[10px] font-bold text-red-600 px-2">Sold Out</span>` :
-                      inCart > 0 ? `<div class="flex items-center gap-1.5 bg-forest-50 p-1 rounded-xl border border-forest-200">
-                          <button onclick="addQty('${m.id}',-1)" class="w-8 h-8 rounded-lg bg-white font-bold text-base shadow-xs">-</button>
-                          <span class="w-5 text-center font-extrabold text-sm">${inCart}</span>
-                          <button onclick="addQty('${m.id}',1)" class="w-8 h-8 rounded-lg bg-forest-700 text-white font-bold text-base">+</button>
+                    ${oos ? `<span class="text-xs font-bold text-red-600 px-2">Sold Out</span>` :
+                      inCart > 0 ? `<div class="flex items-center gap-2 bg-forest-50 p-1.5 rounded-xl border border-forest-200">
+                          <button onclick="addQty('${m.id}',-1)" class="w-9 h-9 rounded-lg bg-white font-extrabold text-lg shadow-xs">-</button>
+                          <span class="w-6 text-center font-extrabold text-base">${inCart}</span>
+                          <button onclick="addQty('${m.id}',1)" class="w-9 h-9 rounded-lg bg-forest-700 text-white font-extrabold text-lg">+</button>
                       </div>` :
-                      `<button onclick="addQty('${m.id}',1)" class="px-4 py-2 rounded-xl bg-forest-700 text-white font-bold text-xs">ADD</button>`
+                      `<button onclick="addQty('${m.id}',1)" class="px-5 py-2.5 rounded-xl bg-forest-700 text-white font-extrabold text-sm">ADD</button>`
                     }
                 </div>`;
             }).join('');
@@ -644,12 +644,12 @@
                 const ord = state.activeOrders?.[t.id];
                 const occ = ord && ord.items?.length > 0;
                 const tot = occ ? getOrderTotals(ord).total : 0;
-                return `<div onclick="activeTableId='${t.id}';renderHeaderTable();switchTab('pos')" class="p-3.5 rounded-2xl border-2 ${occ?'bg-amber-50 border-amber-400':'bg-white border-slate-200'}">
-                    <div class="flex justify-between items-center">
-                        <span class="font-bold text-sm text-slate-900">${t.name}</span>
-                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${occ?'bg-amber-200 text-amber-900':'bg-emerald-100 text-emerald-800'}">${occ?'Active':'Free'}</span>
+                return `<div onclick="activeTableId='${t.id}';renderHeaderTable();switchTab('pos')" class="p-4 rounded-2xl border-2 ${occ?'bg-amber-50 border-amber-400':'bg-white border-slate-200'}">
+                    <div class="flex justify-between items-center gap-2">
+                        <span class="font-extrabold text-base text-slate-900">${t.name}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${occ?'bg-amber-200 text-amber-900':'bg-emerald-100 text-emerald-800'}">${occ?'Active':'Free'}</span>
                     </div>
-                    <p class="text-xs mt-1 font-bold ${occ?'text-forest-800':'text-slate-400'}">${occ ? inr(tot) : 'Tap to order'}</p>
+                    <p class="text-sm mt-1.5 font-bold ${occ?'text-forest-800':'text-slate-400'}">${occ ? inr(tot) : 'Tap to order'}</p>
                 </div>`;
             };
             document.getElementById('tables-cabins').innerHTML = state.tables.filter(t=>t.type==='cabin').map(card).join('');
@@ -684,12 +684,12 @@
             const ord = getOrder();
             const tot = getOrderTotals(ord);
             document.getElementById('sheet-items').innerHTML = ord.items.map(i => `
-                <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
-                    <div><p class="font-bold text-xs">${i.name}</p><p class="text-[10px] text-slate-500">${inr(i.price)} × ${i.qty}</p></div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="addQty('${i.id}',-1);renderSheetItems()" class="w-7 h-7 rounded-lg bg-white border font-bold">-</button>
-                        <span class="font-bold text-xs w-4 text-center">${i.qty}</span>
-                        <button onclick="addQty('${i.id}',1);renderSheetItems()" class="w-7 h-7 rounded-lg bg-forest-700 text-white font-bold">+</button>
+                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200/80 gap-2">
+                    <div><p class="font-bold text-base">${i.name}</p><p class="text-sm text-slate-600">${inr(i.price)} × ${i.qty}</p></div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="addQty('${i.id}',-1);renderSheetItems()" class="w-9 h-9 rounded-lg bg-white border border-slate-300 font-extrabold text-lg">-</button>
+                        <span class="font-extrabold text-base w-6 text-center">${i.qty}</span>
+                        <button onclick="addQty('${i.id}',1);renderSheetItems()" class="w-9 h-9 rounded-lg bg-forest-700 text-white font-extrabold text-lg">+</button>
                     </div>
                 </div>`).join('');
             document.getElementById('sh-sub').textContent = inr(tot.sub);
@@ -725,7 +725,7 @@
             document.getElementById('r-no').textContent = b.invoiceNo;
             document.getElementById('r-table').textContent = b.tableName;
             document.getElementById('r-mode').textContent = b.paymentMode;
-            document.getElementById('r-items').innerHTML = b.items.map(i => `<div class="flex justify-between"><span>${i.name} x${i.qty}</span><span>${inr(i.price*i.qty)}</span></div>`).join('');
+            document.getElementById('r-items').innerHTML = b.items.map(i => `<div class="flex justify-between font-medium"><span>${i.name} x${i.qty}</span><span>${inr(i.price*i.qty)}</span></div>`).join('');
             document.getElementById('r-sub').textContent = inr(b.subtotal);
             document.getElementById('r-disc-row').classList.toggle('hidden', !(b.discountAmt > 0));
             document.getElementById('r-disc').textContent = '-' + inr(b.discountAmt);
@@ -735,7 +735,7 @@
             document.getElementById('r-upi').textContent = upi;
             const qr = document.getElementById('r-qr'); qr.innerHTML = '';
             const uri = `upi://pay?pa=${encodeURIComponent(upi)}&pn=VIRASAT&am=${Number(b.total).toFixed(2)}&cu=INR&tn=${encodeURIComponent(b.invoiceNo)}`;
-            if (typeof QRCode !== 'undefined') new QRCode(qr, { text: uri, width: 84, height: 84, correctLevel: QRCode.CorrectLevel.L });
+            if (typeof QRCode !== 'undefined') new QRCode(qr, { text: uri, width: 92, height: 92, correctLevel: QRCode.CorrectLevel.L });
             document.getElementById('receipt-modal').classList.remove('hidden');
         }
         function closeReceipt() { document.getElementById('receipt-modal').classList.add('hidden'); }
@@ -758,10 +758,10 @@
             document.getElementById('kpi-rev').textContent = inr(tBills.reduce((s,b)=>s+b.total,0));
             document.getElementById('kpi-count').textContent = tBills.length;
             document.getElementById('bills-list').innerHTML = [...(state.completedBills||[])].reverse().slice(0,25).map(b => `
-                <div onclick='showReceipt(${JSON.stringify(b).replace(/'/g,"&apos;")})' class="bg-white p-3 rounded-2xl border border-slate-200 flex justify-between items-center">
-                    <div><p class="font-bold text-xs">${b.invoiceNo} • ${b.tableName}</p><p class="text-[10px] text-slate-500">${b.paymentMode}</p></div>
-                    <span class="font-extrabold text-sm text-forest-800">${inr(b.total)}</span>
-                </div>`).join('') || `<p class="text-center text-xs text-slate-400 py-8">No bills yet</p>`;
+                <div onclick='showReceipt(${JSON.stringify(b).replace(/'/g,"&apos;")})' class="bg-white p-4 rounded-2xl border border-slate-200 flex justify-between items-center">
+                    <div><p class="font-bold text-base">${b.invoiceNo} • ${b.tableName}</p><p class="text-sm text-slate-500">${b.paymentMode}</p></div>
+                    <span class="font-extrabold text-lg text-forest-800">${inr(b.total)}</span>
+                </div>`).join('') || `<p class="text-center text-base text-slate-400 py-8">No bills yet</p>`;
         }
         function loadSettings() {
             document.getElementById('set-upi').value = state.settings.upiId || '';
@@ -789,8 +789,8 @@
             const box = document.getElementById('ai-chat');
             const d = document.createElement('div');
             d.className = isUser
-                ? 'bg-forest-700 text-white rounded-2xl rounded-tr-none p-2.5 max-w-[85%] ml-auto font-medium'
-                : 'bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 max-w-[85%] shadow-xs text-slate-800';
+                ? 'bg-forest-700 text-white rounded-2xl rounded-tr-none p-3.5 max-w-[90%] ml-auto font-medium'
+                : 'bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3.5 max-w-[90%] shadow-xs text-slate-900';
             d.innerHTML = text;
             box.appendChild(d);
             box.scrollTop = box.scrollHeight;
@@ -846,7 +846,6 @@
             runAiCommand(val);
         }
 
-        // Offline Natural Hindi/Hinglish Parser
         function wordToNum(w) {
             const map = { ek:1, one:1, 'एक':1, do:2, two:2, 'दो':2, teen:3, three:3, 'तीन':3, char:4, four:4, 'चार':4, paanch:5, panch:5, five:5, 'पांच':5, 'पाँच':5, chhe:6, che:6, six:6, saat:7, seven:7, aath:8, eight:8, nau:9, nine:9, das:10, ten:10 };
             if (/^\d+$/.test(w)) return parseInt(w, 10);
@@ -857,7 +856,6 @@
             addAiBubble(rawText, true);
             const t = rawText.toLowerCase();
 
-            // 1. Switch Table / Cabin
             const tableMatch = t.match(/(cabin|केबिन|table|टेबल)\s*(\d+)/);
             if (tableMatch) {
                 const type = (tableMatch[1].includes('cabin') || tableMatch[1].includes('केबिन')) ? 'cabin' : 'table';
@@ -871,7 +869,6 @@
                 }
             }
 
-            // 2. Out of stock / In stock toggle
             if (t.includes('out of stock') || t.includes('khatam') || t.includes('band')) {
                 const found = state.menu.find(m => t.includes(m.name.toLowerCase().split(' ')[0]) && t.includes(m.name.toLowerCase().split(' ').slice(-1)[0]) || t.includes(m.name.toLowerCase()));
                 if (found) {
@@ -881,7 +878,6 @@
                 }
             }
 
-            // 3. Check total
             if (t.includes('kitna') || t.includes('total')) {
                 const tot = getOrderTotals(getOrder()).total;
                 const tbl = state.tables.find(x => x.id === activeTableId);
@@ -889,7 +885,6 @@
                 addAiBubble(reply); return speakHindi(reply);
             }
 
-            // 4. Create & Print Bill
             if (t.includes('bill') && (t.includes('print') || t.includes('banao') || t.includes('nikal') || t.includes('settle'))) {
                 const mode = t.includes('cash') ? 'Cash' : t.includes('card') ? 'Card' : 'UPI';
                 const ord = getOrder();
@@ -905,20 +900,17 @@
                 return;
             }
 
-            // 5. WhatsApp
             if (t.includes('whatsapp')) {
                 if (activeReceipt) { sendWhatsApp(); return addAiBubble('WhatsApp receipt khol diya hai.'); }
                 return addAiBubble('Pehle bill banaiye, phir WhatsApp par bhej sakenge.');
             }
 
-            // 6. Add / Remove Menu Items
             const isRemove = t.includes('hata') || t.includes('remove') || t.includes('minus') || t.includes('cancel');
             const added = [];
             state.menu.forEach(m => {
                 const words = m.name.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).filter(w => w.length > 3);
                 const hit = t.includes(m.name.toLowerCase()) || (words.length >= 2 && words.every(w => t.includes(w))) || (words.length === 1 && t.includes(words[0]));
                 if (hit) {
-                    // Find quantity right before dish word
                     const idx = t.indexOf(words[0] || m.name.toLowerCase());
                     const before = t.slice(Math.max(0, idx - 18), idx).trim().split(/\s+/).pop();
                     const qty = wordToNum(before);
